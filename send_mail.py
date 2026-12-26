@@ -3,6 +3,7 @@
 Needs these environment variables: SMTP_USER, SMTP_PASSWORD, MAIL_TO
 """
 import csv
+import html
 import os
 import smtplib
 import ssl
@@ -25,6 +26,31 @@ def format_results():
         )
 
 
+def format_html(today):
+    """Build a styled version of the results, one card per answer."""
+    cards = []
+    with RESULTS.open(newline="", encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            # Escape the text so it can't be read as HTML
+            safe = {key: html.escape(value) for key, value in row.items()}
+            answer = safe["answer"].replace("\n", "<br>")
+            cards.append(f"""
+            <div style="border:1px solid #ddd;border-radius:8px;padding:16px;margin-bottom:16px">
+              <h3 style="margin:0 0 8px;color:#1a4d8f">{safe['question']}</h3>
+              <p style="margin:0 0 12px;line-height:1.5">{answer}</p>
+              <small style="color:#666">{safe['embedding_model']}<br>
+              Sources: {safe['sources']}</small>
+            </div>""")
+    return f"""
+    <html><body style="font-family:Arial,sans-serif;color:#222;background:#fff">
+      <div style="max-width:640px;margin:auto">
+        <h2 style="border-bottom:3px solid #1a4d8f;padding-bottom:8px">
+          Daily RAG results - {today}</h2>
+        {''.join(cards)}
+      </div>
+    </body></html>"""
+
+
 def build_message(sender, recipients):
     """Create the email with today's date and the answers in the body."""
     today = datetime.now(IST).strftime("%d %b %Y")
@@ -32,7 +58,8 @@ def build_message(sender, recipients):
     message["Subject"] = f"Daily RAG results - {today}"
     message["From"] = sender
     message["To"] = recipients  # separate several addresses with commas
-    message.set_content(format_results())
+    message.set_content(format_results())  # plain-text fallback
+    message.add_alternative(format_html(today), subtype="html")
     return message
 
 

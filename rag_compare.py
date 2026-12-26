@@ -33,7 +33,7 @@ DOCUMENTS = {
 
 # Load up documents :
 for idx, url in enumerate(doc_dict):
-  DOCUMENTS[f'doc{idx}'] = doc_dict[url]
+  DOCUMENTS[url] = doc_dict[url]
 
 QUESTIONS = [
     "what's the price of gold today and how different is it from yesterday, last week, current month, last 3 months, last 6 months, last 12 months",

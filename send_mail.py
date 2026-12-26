@@ -1,7 +1,8 @@
-"""Email the RAG results CSV as an attachment.
+"""Email the RAG RAG answers in the message body.
 
 Needs these environment variables: SMTP_USER, SMTP_PASSWORD, MAIL_TO
 """
+import csv
 import os
 import smtplib
 import ssl
@@ -15,17 +16,23 @@ SMTP_PORT = 465
 IST = timezone(timedelta(hours=5, minutes=30))
 
 
+def format_results():
+    """Turn the CSV rows into readable text."""
+    with RESULTS.open(newline="", encoding="utf-8-sig") as f:
+        return "\n\n".join(
+            f"Q: {row['question']}\nA: {row['answer']}\nSources: {row['sources']}"
+            for row in csv.DictReader(f)
+        )
+
+
 def build_message(sender, recipients):
-    """Create the email with today's date and the CSV attached."""
+    """Create the email with today's date and the answers in the body."""
     today = datetime.now(IST).strftime("%d %b %Y")
     message = EmailMessage()
     message["Subject"] = f"Daily RAG results - {today}"
     message["From"] = sender
     message["To"] = recipients  # separate several addresses with commas
-    message.set_content("Today's RAG results are attached.")
-    message.add_attachment(
-        RESULTS.read_bytes(), maintype="text", subtype="csv", filename=RESULTS.name
-    )
+    message.set_content(format_results())
     return message
 
 

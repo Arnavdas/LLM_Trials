@@ -1,4 +1,5 @@
 # Save as .github/workflows/rag.yml
+
 name: Daily RAG
 
 on:
@@ -7,7 +8,7 @@ on:
     - cron: "30 2 * * *" # 02:30 UTC = 8:00 AM IST
 
 permissions:
-  contents: read
+  contents: write # needed to commit the data file
 
 jobs:
   rag:
@@ -31,6 +32,17 @@ jobs:
         with:
           path: ~/.cache/huggingface
           key: hf-models-v2 # bump when you change models
+
+      - name: Fetch data
+        run: python fetch_data.py
+
+      - name: Save data file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/latest.json
+          git diff --cached --quiet || git commit -m "Update daily data"
+          git push
 
       - name: Run RAG pipeline
         run: python rag_compare.py

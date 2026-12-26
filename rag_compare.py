@@ -1,39 +1,16 @@
 
+# Load data :---------------------------------------
 
+import json
+from pathlib import Path
 
-
-
-
-
-
-# Webpages to String :---------------------------------------
-
-from trafilatura import fetch_url, extract
-
-URLS = [
-"https://goldpriceindia.com/",
-"https://goldpriceindia.com/gold-price-2026.php",
-"https://goldpriceindia.com/gold-price-bhubaneshwar.php",
-]
-doc_dict = {}
-
-for url in URLS:
-    downloaded = fetch_url(url)
-    doc_dict[url] = extract(downloaded)
-    print(len(doc_dict[url]))
+DOCUMENTS = json.loads(Path("data/latest.json").read_text(encoding="utf-8"))
 
 # Setting up embedding :---------------------------------------
 
 import torch
 from sentence_transformers import SentenceTransformer
 from transformers import AutoModelForCausalLM, AutoTokenizer
-
-DOCUMENTS = {
-}
-
-# Load up documents :
-for idx, url in enumerate(doc_dict):
-  DOCUMENTS[url] = doc_dict[url]
 
 QUESTIONS = [
     "what's the price of gold today and how different is it from yesterday, last week, current month, last 3 months, last 6 months, last 12 months",

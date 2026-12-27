@@ -5,7 +5,7 @@ name: Daily RAG
 on:
   workflow_dispatch: # run manually from the Actions tab
   schedule:
-    - cron: "30 2 * * *" # 02:30 UTC = 8:00 AM IST
+    - cron: "45 8 * * *" # 02:30 UTC = 8:00 AM IST
 
 permissions:
   contents: write # needed to commit the data file

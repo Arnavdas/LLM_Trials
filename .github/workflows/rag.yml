@@ -8,7 +8,7 @@ on:
     - cron: "45 8 * * *" # 02:30 UTC = 8:00 AM IST
 
 permissions:
-  contents: write # needed to commit the data file
+  contents: read # needed to commit the data file
 
 jobs:
   rag:
@@ -36,13 +36,13 @@ jobs:
       - name: Fetch data
         run: python fetch_data.py
 
-      - name: Save data file
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/latest.json
-          git diff --cached --quiet || git commit -m "Update daily data"
-          git push
+      # - name: Save data file
+      #   run: |
+      #     git config user.name "github-actions[bot]"
+      #     git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      #     git add data/latest.json
+      #     git diff --cached --quiet || git commit -m "Update daily data"
+      #     git push
 
       - name: Run RAG pipeline
         run: python rag_compare.py

@@ -1,11 +1,10 @@
 # Save as .github/workflows/rag.yml
-
 name: Daily RAG
 
 on:
   workflow_dispatch: # run manually from the Actions tab
   schedule:
-    - cron: "45 8 * * *" # 02:30 UTC = 8:00 AM IST
+    - cron: "17 2 * * *" # 02:17 UTC = 7:47 AM IST
 
 permissions:
   contents: write # needed to commit the data file
@@ -25,13 +24,13 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
 
       - uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
-          key: hf-models-v2 # bump when you change models
+          key: hf-models-v3 # bump when you change models
 
       - name: Fetch data
         run: python fetch_data.py
@@ -40,7 +39,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/latest.json
+          git add -f data/latest.json
           git diff --cached --quiet || git commit -m "Update daily data"
           git push
 
@@ -53,3 +52,11 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
+
+      # Runs only if every step above succeeded
+      - name: Clean up data files
+        run: |
+          python cleanup.py
+          git add -u data
+          git diff --cached --quiet || git commit -m "Remove daily data"
+          git push

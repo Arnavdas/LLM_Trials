@@ -11,6 +11,7 @@ flowchart LR
     C --> D[rag_results.csv]
     D --> E[send_mail.py]
     E --> F[Email]
+    E --> G[cleanup.py]
 ```
 
 1. **Fetch:** `trafilatura` extracts the main text from each URL.
@@ -18,6 +19,7 @@ flowchart LR
 3. **Retrieve:** an embedding model finds the 3 most relevant chunks for each question.
 4. **Answer:** a small language model answers using those chunks.
 5. **Email:** the questions, answers and sources are sent as a formatted email.
+6. **Clean up:** after the email is sent, the generated data files are deleted and the deletion is committed. Earlier versions remain in the Git history.
 
 ## Models
 
@@ -36,7 +38,7 @@ fetch_data.py               data collection
 rag_compare.py              retrieval and answering
 send_mail.py                email delivery
 requirements.txt            Python libraries
-data/latest.json            latest fetched text
+cleanup.py                  removes generated data files
 ```
 
 ## Setup

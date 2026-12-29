@@ -17,15 +17,15 @@ from transformers import AutoModelForMultimodalLM, AutoProcessor
 DATA_FILE = Path("data/latest.json")
 OUTPUT = "rag_results.csv"
 QUESTIONS = [
-    "What are the main points of these documents?",  # replace with your own
+    "What's the gold price today and how has been the 24k gold price behaviour ?", 
 ]
 
 # model ID -> extra arguments used only when encoding the question
 EMBEDDERS = {
-    "sentence-transformers/all-MiniLM-L6-v2": {},
-    "BAAI/bge-small-en-v1.5": {
-        "prompt": "Represent this sentence for searching relevant passages: "
-    },
+    # "sentence-transformers/all-MiniLM-L6-v2": {},
+    # "BAAI/bge-small-en-v1.5": {
+    #     "prompt": "Represent this sentence for searching relevant passages: "
+    # },
     "Qwen/Qwen3-Embedding-0.6B": {"prompt_name": "query"},
 }
 LLM_ID = "Qwen/Qwen3.5-2B"

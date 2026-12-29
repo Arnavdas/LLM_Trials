@@ -98,7 +98,7 @@ def answer(llm, processor, question, hits):
     ).to(llm.device)
     # Greedy decoding keeps runs consistent
     with torch.no_grad():
-        output = llm.generate(**inputs, max_new_tokens=300, do_sample=False)
+        output = llm.generate(**inputs, max_new_tokens=500, do_sample=False)
     new_tokens = output[0][inputs["input_ids"].shape[1] :]
     return processor.decode(new_tokens, skip_special_tokens=True).strip()
 

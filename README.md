@@ -16,8 +16,8 @@ flowchart LR
 
 1. **Fetch:** `trafilatura` extracts the main text from each URL. The data file is committed to the repository.
 2. **Chunk:** the text is cleaned and split into overlapping pieces of 150 words.
-3. **Retrieve:** each embedding model finds the 3 most relevant chunks for each question.
-4. **Answer:** the language model writes an answer from each set of chunks.
+3. **Retrieve:** the embedding model finds the 3 most relevant chunks for each question.
+4. **Answer:** the language model writes an answer from those chunks, and is told today's date (IST).
 5. **Email:** questions, answers and sources are sent as a formatted email.
 6. **Clean up:** generated data files are deleted and the deletion is committed. Earlier versions remain in the Git history.
 
@@ -25,10 +25,10 @@ flowchart LR
 
 | Role | Model | License |
 |---|---|---|
-| Embedding | `sentence-transformers/all-MiniLM-L6-v2` | Apache 2.0 |
-| Embedding | `BAAI/bge-small-en-v1.5` | MIT |
 | Embedding | `Qwen/Qwen3-Embedding-0.6B` | Apache 2.0 |
 | Answering | `Qwen/Qwen3.5-2B` | Apache 2.0 |
+
+To compare embedding models, uncomment `all-MiniLM-L6-v2` or `bge-small-en-v1.5` in `EMBEDDERS` in `rag_compare.py`.
 
 ## Project structure
 
@@ -45,7 +45,7 @@ requirements.txt            Python libraries
 ## Setup
 
 1. Fork the repository.
-2. Edit `URLS` in `fetch_data.py` and `QUESTIONS` in `rag_compare.py`.
+2. Edit `URLS` in `fetch_data.py` and `QUESTIONS` in `rag_compare.py`. A `{year}` in a URL is filled in automatically.
 3. Under **Settings → Secrets and variables → Actions**, add:
 
 | Secret | Value |

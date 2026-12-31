@@ -1,2 +1,3 @@
-
 data/
+rag_results.csv
+__pycache__/

@@ -8,6 +8,7 @@ import html
 import json
 import re
 import unicodedata
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import torch
@@ -19,8 +20,10 @@ DECODING_ARGS = get_decoding()
 
 DATA_FILE = Path("data/latest.json")
 OUTPUT = "rag_results.csv"
+IST = timezone(timedelta(hours=5, minutes=30))
 QUESTIONS = [
-    "What's the gold price today and how has been the 24k gold price behaviour ?", 
+    "What is today's gold price?",
+    "How has the 24K gold price changed recently?",
 ]
 
 # model ID -> extra arguments used only when encoding the question
@@ -82,7 +85,10 @@ def retrieve_all(chunks):
 def answer(llm, processor, question, hits):
     """Generate one answer from the question and its retrieved chunks."""
     context = "\n\n".join(f"[{c['source']}]\n{c['text']}" for c, _ in hits)
+    today = datetime.now(IST).strftime("%d %B %Y")
     system = (
+        f"Today's date is {today}. "
+        "If the latest price in the context is older than today, give its date. "
         "Answer in plain text using only the context. "
         "If the answer is not there, say you don't know."
     )
@@ -99,7 +105,7 @@ def answer(llm, processor, question, hits):
         return_tensors="pt",
         enable_thinking=False,
     ).to(llm.device)
-    # Greedy decoding keeps runs consistent
+    # The decoding method comes from decoding.py (default: greedy)
     with torch.no_grad():
         output = llm.generate(**inputs, max_new_tokens=500, **DECODING_ARGS)
     new_tokens = output[0][inputs["input_ids"].shape[1] :]
